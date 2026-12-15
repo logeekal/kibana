@@ -9,6 +9,7 @@
 
 export * from './workflow_selector';
 export * from './workflow_graph';
+export { WorkflowYamlCanvasPreview } from './workflow_yaml_canvas_preview';
 export * from './resume_execution_modal/resume_execution_modal';
 export * from './step_icons';
 export * from './run_workflow_panel';

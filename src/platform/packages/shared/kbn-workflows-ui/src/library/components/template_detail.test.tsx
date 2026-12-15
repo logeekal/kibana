@@ -27,13 +27,9 @@ jest.mock('../hooks/use_template', () => ({
   useTemplate: (slug: string) => mockUseTemplate(slug),
 }));
 
-jest.mock('../../components', () => {
-  const actual = jest.requireActual('../../components');
-
+jest.mock('../../components/workflow_graph', () => {
   return {
-    ...actual,
     ReactFlowProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-    TypeIcon: () => <span data-test-subj="mockTypeIcon" />,
     WorkflowDetailBottomBar: ({
       onEditorViewChange,
     }: {
@@ -397,6 +393,43 @@ describe('TemplateDetail', () => {
     fireEvent.click(screen.getByTestId('workflowVisualEditorFlyoutOpenInYaml'));
 
     expect(screen.getByTestId('workflowLibraryTemplateDetail-preview')).toBeInTheDocument();
+  });
+
+  it('should keep the original graph step while applying install values to the YAML view', () => {
+    renderGraphDetail();
+    fireEvent.click(screen.getByTestId('mockInstallSectionCommit'));
+    fireEvent.click(screen.getByTestId('mockWorkflowGraphCanvas'));
+
+    expect(screen.getByTestId('workflowVisualEditorFlyout')).toHaveTextContent(
+      '__install__.max-age'
+    );
+    fireEvent.click(screen.getByTestId('workflowVisualEditorFlyoutOpenInYaml'));
+    expect(screen.getByTestId('workflowLibraryTemplateDetail-preview')).toHaveTextContent(
+      'maxAge: 42'
+    );
+  });
+
+  it('should keep the YAML view while switching to a template that needs to load', () => {
+    const { rerender } = renderGraphDetail();
+    fireEvent.click(screen.getByTestId('mockBottomBarYaml'));
+    const next = <TemplateDetail slug="next" showGraphPreview />;
+    mockUseTemplate.mockReturnValue({ isLoading: true });
+    rerender(withProviders(next));
+    expect(screen.getByTestId('workflowLibraryTemplateDetail-loading')).toBeInTheDocument();
+
+    mockUseTemplate.mockReturnValue({ data: TEMPLATE_BODY, isLoading: false });
+    rerender(withProviders(<TemplateDetail slug="next" showGraphPreview />));
+    expect(screen.getByTestId('workflowLibraryTemplateDetail-preview')).toBeInTheDocument();
+  });
+
+  it('should preview steps in a template with no trigger list', () => {
+    mockUseTemplate.mockReturnValue({
+      data: { ...TEMPLATE_BODY, body: { ...TEMPLATE_BODY.body, triggers: null } },
+      isLoading: false,
+    });
+    renderGraphDetail();
+    fireEvent.click(screen.getByTestId('mockWorkflowGraphCanvas'));
+    expect(screen.getByTestId('workflowVisualEditorFlyout')).toHaveTextContent('name: notify');
   });
 
   it('should render a loading spinner while loading', () => {

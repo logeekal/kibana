@@ -24,12 +24,12 @@ import {
   type WorkflowApi,
   type WorkflowsUiServices,
   WorkflowsUiServicesProvider,
+  WorkflowYamlCanvasPreview,
 } from '@kbn/workflows-ui';
 import type { QueryClient } from '@kbn/react-query';
 import { PLUGIN_ID as WORKFLOW_PLUGIN_ID } from '@kbn/workflows-management-plugin/common';
 import type { WorkflowsBaseTelemetry } from '@kbn/workflows-management-plugin/public';
 import { WorkflowInfoStripe } from './workflow_info_stripe';
-import { WorkflowYamlCanvasPreview } from './workflow_yaml_canvas_preview';
 
 interface WorkflowYamlData {
   yaml: string;

@@ -20,15 +20,6 @@ import type { WorkflowsBaseTelemetry } from '@kbn/workflows-management-plugin/pu
 import { createWorkflowYamlAttachmentUiDefinition } from './workflow_yaml_attachment_renderer';
 import { WORKFLOW_YAML_ATTACHMENT_TYPE } from '@kbn/workflows/common/constants';
 
-// The preview has its own test; stub it so this suite stays on the canvas wiring.
-jest.mock('./workflow_yaml_canvas_preview', () => ({
-  WorkflowYamlCanvasPreview: ({ yaml, showGraph }: { yaml: string; showGraph: boolean }) => (
-    <pre data-test-subj="workflowYamlCanvasPreview" data-show-graph={String(showGraph)}>
-      {yaml}
-    </pre>
-  ),
-}));
-
 const mockWorkflowApi = createMockWorkflowApi();
 
 const mockAllWorkflowCapabilitiesTrue = createMockWorkflowsCapabilities();
@@ -37,6 +28,11 @@ jest.mock('@kbn/workflows-ui', () => {
   const actual = jest.requireActual('@kbn/workflows-ui');
   return {
     ...actual,
+    WorkflowYamlCanvasPreview: ({ yaml, showGraph }: { yaml: string; showGraph: boolean }) => (
+      <pre data-test-subj="workflowYamlCanvasPreview" data-show-graph={String(showGraph)}>
+        {yaml}
+      </pre>
+    ),
     useWorkflowsApi: jest.fn(() => mockWorkflowApi),
     useWorkflowsCapabilities: jest.fn(() => mockAllWorkflowCapabilitiesTrue),
   };
